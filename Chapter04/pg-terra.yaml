@@ -1,0 +1,24 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+spec:
+  instances: 3
+  storage:
+    size: 1Gi
+  postgresql:
+    pg_hba:
+      - hostssl app terra all cert
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: pg-terra
+spec:
+  cluster:
+    name: pg
+  name: terra
+  login: true
+  databaseRoleReclaimPolicy: delete
+  clientCertificate:
+    enabled: true

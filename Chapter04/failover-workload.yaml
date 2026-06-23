@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: failover-workload
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: failover-workload
+  template:
+    metadata:
+      labels:
+        app: failover-workload
+    spec:
+      containers:
+      - name: workload
+        image: python:3.12-slim
+        command:
+        - sh
+        - -c
+        - pip install -q --root-user-action=ignore 'psycopg[binary]' && python /app/failover_workload.py
+        env:
+        - name: DATABASE_URL_BASE
+          valueFrom:
+            secretKeyRef:
+              name: pg-app
+              key: fqdn-uri
+        - name: DATABASE_URL
+          value: "$(DATABASE_URL_BASE)?connect_timeout=5\
+            &keepalives=1&keepalives_idle=10\
+            &keepalives_interval=2&keepalives_count=3\
+            &tcp_user_timeout=10000\
+            &application_name=failover-workload"
+        volumeMounts:
+        - name: app-code
+          mountPath: /app
+      volumes:
+      - name: app-code
+        configMap:
+          name: failover-workload
+

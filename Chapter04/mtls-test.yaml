@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mtls-test
+data:
+  check.py: |
+    import psycopg
+    conn_str = (
+        "host=pg-rw.default dbname=app user=terra"
+        " sslcert=/client-cert/tls.crt sslkey=/client-cert/tls.key"
+        " sslrootcert=/ca/ca.crt sslmode=verify-full"
+    )
+    with psycopg.connect(conn_str) as conn:
+        row = conn.execute(
+            "SELECT current_user, ssl FROM pg_stat_ssl"
+            " WHERE pid = pg_backend_pid()"
+        ).fetchone()
+        print(f"connected as {row[0]}, ssl={row[1]}")
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mtls-test
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: python:3.12-slim
+    command: ["sh", "-c",
+      "pip install -q --root-user-action=ignore 'psycopg[binary]' && python /app/check.py"]
+    volumeMounts:
+    - name: client-cert
+      mountPath: /client-cert
+      readOnly: true
+    - name: ca
+      mountPath: /ca
+      readOnly: true
+    - name: app-code
+      mountPath: /app
+  volumes:
+  - name: client-cert
+    secret:
+      secretName: pg-terra-client-cert
+      defaultMode: 0o400
+  - name: ca
+    secret:
+      secretName: pg-ca
+      defaultMode: 0o400
+  - name: app-code
+    configMap:
+      name: mtls-test
