@@ -1,0 +1,9 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: pg-vs-cold-backup
+spec:
+  method: volumeSnapshot
+  online: false
+  cluster:
+    name: pg-vs

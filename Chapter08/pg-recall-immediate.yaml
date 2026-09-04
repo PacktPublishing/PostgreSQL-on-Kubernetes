@@ -1,0 +1,48 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-recall
+spec:
+  bootstrap:
+    recovery:
+      source: source
+      recoveryTarget:
+        # Set this to your own backup A: the status.backupId of the
+        # backup taken before the second insert in "Building two
+        # backups against a growing table". Shown here for reference
+        # only, since every reader's own backup produces a different
+        # identifier.
+        # backupID: "YYYYMMDDTHHMMSS"
+        backupID: "20260814T231753"
+        targetImmediate: true
+  instances: 3
+  externalClusters:
+  - name: source
+    plugin:
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        barmanObjectName: objectstore-eu
+        serverName: pg-memento
+  storage:
+    size: 1Gi
+
+  # See https://cloudnative-pg.io/documentation/current/scheduling/#isolating-postgresql-workloads
+  affinity:
+    nodeSelector:
+      node-role.kubernetes.io/postgres: ""
+    tolerations:
+    - key: node-role.kubernetes.io/postgres
+      operator: Exists
+      effect: NoSchedule
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+
+  postgresql:
+    # See https://cloudnative-pg.io/documentation/current/postgresql_conf/#the-postgresql-section
+    parameters:
+      log_checkpoints: 'on'
+      hot_standby_feedback: 'on'
+    synchronous:
+      method: any
+      number: 1

@@ -1,0 +1,19 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: objectstore-eu
+spec:
+  configuration:
+    destinationPath: s3://backups/
+    endpointURL: http://objectstore-eu:9000
+    s3Credentials:
+      accessKeyId:
+        key: ACCESS_KEY_ID
+        name: objectstore-eu
+      secretAccessKey:
+        key: ACCESS_SECRET_KEY
+        name: objectstore-eu
+    data:
+      compression: gzip
+    wal:
+      compression: gzip

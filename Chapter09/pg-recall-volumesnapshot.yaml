@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-recall
+spec:
+  bootstrap:
+    recovery:
+      volumeSnapshots:
+        storage:
+          apiGroup: snapshot.storage.k8s.io
+          kind: VolumeSnapshot
+          # Set this to your own VolumeSnapshot's name: the backup taken
+          # earlier in "Restoring a cluster from a volume snapshot".
+          # Shown here for reference only, since every reader's own
+          # backup produces a different name.
+          # name: pg-memento-YYYYMMDDHHMMSS
+          name: pg-memento-20260831120941
+      source: source
+  instances: 3
+  externalClusters:
+  - name: source
+    plugin:
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        barmanObjectName: objectstore-eu
+        serverName: pg-memento
+  storage:
+    size: 1Gi
+    storageClass: csi-hostpath-sc
