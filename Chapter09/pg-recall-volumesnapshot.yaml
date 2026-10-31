@@ -14,7 +14,7 @@ spec:
           # Shown here for reference only, since every reader's own
           # backup produces a different name.
           # name: pg-memento-YYYYMMDDHHMMSS
-          name: pg-memento-20260831120941
+          name: pg-memento-20261031124309
       source: source
   instances: 3
   externalClusters:
