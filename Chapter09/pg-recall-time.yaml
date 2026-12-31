@@ -20,7 +20,7 @@ spec:
         # Replace with the timestamp you noted between the snapshot and
         # the second insert in "Growing the table for point-in-time
         # recovery".
-        targetTime: "2026-08-31T02:46:08.044486+00:00"
+        targetTime: "2026-10-31T13:20:42.686789+00:00"
   instances: 3
   externalClusters:
   - name: source
