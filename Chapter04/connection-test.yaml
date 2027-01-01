@@ -17,8 +17,8 @@ spec:
   restartPolicy: Never
   containers:
   - name: app
-    image: python:3.12-slim
-    command: ["sh", "-c", "pip install -q --root-user-action=ignore 'psycopg[binary]' && python /app/check.py"]
+    image: python:3.15-slim
+    command: ["sh", "-c", "pip install -q --disable-pip-version-check --root-user-action=ignore 'psycopg[binary]' && python /app/check.py"]
     volumeMounts:
     - name: db-credentials
       mountPath: /db

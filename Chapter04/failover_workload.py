@@ -20,7 +20,7 @@ RETRYABLE_SQLSTATES = {"57P01", "57P02", "57P03"}
 
 def is_retryable(exc):
     if isinstance(exc, psycopg.Error) and exc.sqlstate:
-        return exc.sqlstate.startswith("08P") or exc.sqlstate in RETRYABLE_SQLSTATES
+        return exc.sqlstate.startswith("08") or exc.sqlstate in RETRYABLE_SQLSTATES
     return isinstance(exc, (psycopg.OperationalError, OSError))
 
 
@@ -37,8 +37,11 @@ def connect_with_retry(dsn):
             retries += 1
 
 
-def run_transaction(conn, source):
-    with conn.transaction():
+def create_table(dsn):
+    conn, _ = connect_with_retry(dsn)
+    with conn, conn.transaction():
+        # CREATE TABLE IF NOT EXISTS can fail when replicas run it concurrently
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext('heartbeat'))")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS heartbeat (
                 n      bigserial PRIMARY KEY,
@@ -46,6 +49,10 @@ def run_transaction(conn, source):
                 source text NOT NULL
             )
         """)
+
+
+def run_transaction(conn, source):
+    with conn.transaction():
         conn.execute("DELETE FROM heartbeat WHERE source = %s", [source])
         for i in range(BATCH_COUNT):
             offset = i * BATCH_SIZE
@@ -103,6 +110,7 @@ def main():
     dsn = os.environ.get("DATABASE_URL", "")
     if not dsn:
         raise SystemExit("DATABASE_URL is not set")
+    create_table(dsn)
     time.sleep(random.uniform(0, 4))
     while True:
         run_iteration(dsn, source)

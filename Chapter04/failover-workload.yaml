@@ -14,11 +14,11 @@ spec:
     spec:
       containers:
       - name: workload
-        image: python:3.12-slim
+        image: python:3.15-slim
         command:
         - sh
         - -c
-        - pip install -q --root-user-action=ignore 'psycopg[binary]' && python /app/failover_workload.py
+        - pip install -q --disable-pip-version-check --root-user-action=ignore 'psycopg[binary]' && python /app/failover_workload.py
         env:
         - name: DATABASE_URL_BASE
           valueFrom:
@@ -27,7 +27,7 @@ spec:
               key: fqdn-uri
         - name: DATABASE_URL
           value: "$(DATABASE_URL_BASE)?connect_timeout=5\
-            &keepalives=1&keepalives_idle=10\
+            &keepalives_idle=10\
             &keepalives_interval=2&keepalives_count=3\
             &tcp_user_timeout=10000\
             &application_name=failover-workload"

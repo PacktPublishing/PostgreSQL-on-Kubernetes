@@ -22,3 +22,17 @@ spec:
   databaseRoleReclaimPolicy: delete
   clientCertificate:
     enabled: true
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-app
+spec:
+  cluster:
+    name: pg
+  name: app
+  owner: app
+  permissions:
+    connect:
+      - name: terra
+        type: grant
